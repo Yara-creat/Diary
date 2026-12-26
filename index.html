@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>五年日记 · 同一天，五年同框</title>
+<meta name="description" content="一页一天，五个格子写五年。手机、电脑都能打开，数据保存在本机。">
+<meta name="theme-color" content="#f4efe4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="五年日记">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%239c4b34'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23fbf8f1' font-family='serif'%3E5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap">
+<style>
+:root{
+  --paper:#f4efe4;
+  --paper-2:#fbf8f1;
+  --paper-3:#fffdf8;
+  --ink:#2c2721;
+  --ink-2:#6d6458;
+  --ink-3:#9a9083;
+  --line:#e4dbc9;
+  --line-2:#d6cab4;
+  --accent:#9c4b34;
+  --accent-soft:#f0e2d9;
+  --green:#4c5f4f;
+  --shadow:0 1px 2px rgba(80,60,40,.05), 0 8px 28px -18px rgba(80,60,40,.45);
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 700px at 15% -10%, #fbf7ee 0%, rgba(251,247,238,0) 60%),
+    radial-gradient(900px 600px at 110% 10%, #f2ead9 0%, rgba(242,234,217,0) 55%),
+    var(--paper);
+  color:var(--ink);
+  font-family:var(--serif);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(120,100,70,.055) 1px, transparent 1px);
+  background-size:3px 3px;opacity:.7;
+}
+.app{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:22px 20px 90px}
+
+/* ===== 顶栏 ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand b{font-size:19px;letter-spacing:.14em;font-weight:600}
+.brand span{font-size:11px;color:var(--ink-3);letter-spacing:.12em;font-family:var(--sans)}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:999px;padding:3px}
+.tabs button{
+  border:0;background:transparent;font-family:var(--sans);font-size:13px;color:var(--ink-2);
+  padding:7px 15px;border-radius:999px;cursor:pointer;transition:.2s;letter-spacing:.06em;
+}
+.tabs button.on{background:var(--ink);color:#fdfaf3}
+.view{display:none;animation:fade .35s ease both}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== 日期头 ===== */
+.dayhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 0 20px}
+.navbtn{
+  width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:1px solid var(--line);background:var(--paper-3);
+  color:var(--ink-2);font-size:20px;line-height:1;cursor:pointer;transition:.18s;display:grid;place-items:center;
+  font-family:var(--sans);
+}
+.navbtn:hover{background:#fff;border-color:var(--line-2);color:var(--ink);transform:translateY(-1px)}
+.dateblock{text-align:center;flex:1;min-width:0;cursor:pointer}
+.dateblock .md{font-size:44px;line-height:1;letter-spacing:.02em;margin:0 0 10px;font-weight:500}
+.dateblock .md em{font-style:normal;font-size:13px;letter-spacing:.16em;color:var(--ink-3);margin:0 5px 0 7px;font-family:var(--sans);vertical-align:6px}
+.dateblock .meta{font-family:var(--sans);font-size:11.5px;color:var(--ink-3);letter-spacing:.1em}
+.dateblock .meta i{font-style:normal;color:var(--accent);margin:0 6px}
+
+/* ===== 五个年份格 ===== */
+.slots{display:flex;flex-direction:column;gap:12px}
+.slot{
+  display:grid;grid-template-columns:92px 1fr;gap:0;
+  background:var(--paper-3);border:1px solid var(--line);border-radius:4px;
+  box-shadow:var(--shadow);overflow:hidden;transition:.2s;position:relative;
+}
+.slot::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:.25s}
+.slot.filled::before{background:var(--accent)}
+.slot.now{border-color:#e0cdbd;background:#fffcf6}
+.slot.now::before{background:var(--accent);opacity:.45}
+.slot-side{
+  padding:16px 14px 16px 18px;border-right:1px dashed var(--line);
+  display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,#fdfaf3,#f8f3e8);
+}
+.slot-side .year{font-size:22px;font-weight:600;letter-spacing:.03em;color:var(--ink);line-height:1}
+.slot-side .dow{font-family:var(--sans);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+.slot-side .tag{font-family:var(--sans);font-size:10.5px;color:var(--accent);letter-spacing:.06em;margin-top:auto}
+.slot-side .tag.muted{color:var(--ink-3)}
+.slot-body{padding:10px 14px 8px 14px;display:flex;flex-direction:column}
+.slot textarea{
+  width:100%;border:0;outline:0;background:transparent;resize:none;
+  font-family:var(--serif);font-size:15.5px;line-height:1.9;color:var(--ink);
+  min-height:88px;overflow:hidden;padding:2px 0;
+}
+.slot textarea::placeholder{color:#c3bcae;font-size:14.5px;letter-spacing:.04em}
+.slot-foot{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-family:var(--sans);font-size:10.5px;color:var(--ink-3);height:18px}
+.slot-foot .n{opacity:0;transition:.2s}
+.slot.filled .slot-foot .n{opacity:1}
+
+/* ===== 通用面板 ===== */
+.panel{background:var(--paper-3);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow);padding:22px 22px;margin-top:22px}
+.panel h3{margin:0 0 4px;font-size:15px;font-weight:600;letter-spacing:.1em}
+.panel .sub{font-family:var(--sans);font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-bottom:16px}
+.rule{height:1px;background:var(--line);margin:18px 0}
+.btn{
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.08em;padding:9px 18px;border-radius:999px;
+  border:1px solid var(--line-2);background:#fff;color:var(--ink);cursor:pointer;transition:.18s;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fdfaf3}
+.btn.primary:hover{background:#3d362d;color:#fff}
+.btn.ghost{background:transparent}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--ink-3);font-family:var(--sans);font-size:12px}
+
+/* 回顾列表 */
+.rec{display:flex;gap:14px;padding:14px 0;border-bottom:1px dashed var(--line);cursor:pointer;transition:.15s}
+.rec:last-child{border-bottom:0}
+.rec:hover{background:#fdfaf4}
+.rec .yd{flex:0 0 78px;font-family:var(--sans);font-size:12px;color:var(--ink-3)}
+.rec .yd b{display:block;font-family:var(--serif);font-size:15px;color:var(--ink);font-weight:600;letter-spacing:.04em;margin-bottom:3px}
+.rec .txt{flex:1;font-size:14px;line-height:1.75;color:var(--ink-2);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rec .txt mark{background:#f6e3d6;color:var(--accent);padding:0 2px}
+.empty{font-family:var(--sans);font-size:12.5px;color:var(--ink-3);text-align:center;padding:34px 0;line-height:2}
+
+/* 统计 */
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:6px}
+.stat{background:#fdfaf3;border:1px solid var(--line);border-radius:4px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;font-weight:500;letter-spacing:.02em;line-height:1.2}
+.stat span{font-family:var(--sans);font-size:11px;color:var(--ink-3);letter-spacing:.1em}
+.bars{margin-top:8px}
+.bar{display:grid;grid-template-columns:56px 1fr 62px;gap:12px;align-items:center;margin:12px 0;font-family:var(--sans);font-size:12px;color:var(--ink-2)}
+.bar .track{height:8px;background:#efe8da;border-radius:99px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,#b06a4e,#9c4b34);border-radius:99px;transition:width .6s}
+.bar .num{text-align:right;color:var(--ink-3);font-size:11.5px}
+
+/* 搜索框 */
+#codeBox{
+  width:100%;min-height:96px;border:1px solid var(--line);background:#fff;border-radius:6px;
+  padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;
+  color:var(--ink-2);resize:vertical;outline:0;word-break:break-all;
+}
+#codeBox:focus{border-color:var(--accent)}
+.search{display:flex;gap:10px;margin-bottom:14px}
+.search input{
+  flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;
+  font-family:var(--sans);font-size:13px;color:var(--ink);outline:0;
+}
+.search input:focus{border-color:var(--accent)}
+
+/* 日历弹层 */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(44,39,33,.35);backdrop-filter:blur(3px)}
+.modal[hidden]{display:none}
+.modal-card{width:100%;max-width:340px;background:var(--paper-3);border-radius:6px;padding:20px;box-shadow:0 30px 70px -30px rgba(0,0,0,.5)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-family:var(--sans);font-size:13px;letter-spacing:.1em}
+.cal-head button{border:0;background:transparent;font-size:18px;color:var(--ink-2);cursor:pointer;padding:4px 10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-grid .wd{font-family:var(--sans);font-size:10px;color:var(--ink-3);text-align:center;padding:4px 0}
+.cal-grid .cd{
+  position:relative;aspect-ratio:1;border:0;background:transparent;border-radius:50%;cursor:pointer;
+  font-family:var(--sans);font-size:12.5px;color:var(--ink);display:grid;place-items:center;
+}
+.cal-grid .cd:hover{background:#f0e8d8}
+.cal-grid .cd.sel{background:var(--ink);color:#fff}
+.cal-grid .cd.has::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.cal-grid .cd.sel.has::after{background:#f0c9b4}
+.cal-grid .cd.out{visibility:hidden}
+.cal-foot{margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+
+.toast{
+  position:fixed;left:50%;bottom:38px;transform:translate(-50%,14px);z-index:80;
+  background:rgba(44,39,33,.92);color:#fbf7ee;font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;
+  padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.hint{font-family:var(--sans);font-size:11px;color:var(--ink-3);letter-spacing:.06em;text-align:center;margin-top:22px;line-height:1.9}
+
+@media (max-width:600px){
+  .app{padding:16px 14px 60px}
+  .brand span{display:none}
+  .tabs button{padding:7px 12px;font-size:12.5px}
+  .dateblock .md{font-size:36px}
+  .slot{grid-template-columns:72px 1fr}
+  .slot-side{padding:14px 10px 14px 14px}
+  .slot-side .year{font-size:18px}
+  .statgrid{gap:8px}
+  .stat{padding:11px 6px}
+  .stat b{font-size:22px}
+  .panel{padding:18px 16px}
+  .bar{grid-template-columns:44px 1fr 54px;gap:8px}
+}
+@media print{
+  .topbar,.dayhead,.hint,.slot-foot,.modal,.toast{display:none!important}
+  body{background:#fff}
+  .slot{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 顶栏 ===== -->
+  <header class="topbar">
+    <div class="brand"><b>五年日记</b><span>SAME DAY · FIVE YEARS</span></div>
+    <nav class="tabs">
+      <button data-view="day" class="on">书写</button>
+      <button data-view="review">回顾</button>
+      <button data-view="stats">统计</button>
+    </nav>
+  </header>
+
+  <!-- ===== 视图：书写 ===== -->
+  <section class="view on" id="view-day">
+    <div class="dayhead">
+      <button class="navbtn" id="prevDay" title="前一天">‹</button>
+      <div class="dateblock" id="dateBlock">
+        <h1 class="md" id="mdText"></h1>
+        <div class="meta" id="metaText"></div>
+      </div>
+      <button class="navbtn" id="nextDay" title="后一天">›</button>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="hint" id="hintText"></div>
+  </section>
+
+  <!-- ===== 视图：回顾 ===== -->
+  <section class="view" id="view-review">
+    <div class="panel">
+      <h3>往年今日</h3>
+      <div class="sub" id="ridgesub">同一天，过去的自己写了什么</div>
+      <div id="ridgeList"></div>
+    </div>
+
+    <div class="panel">
+      <h3>随便翻一页</h3>
+      <div class="sub">从一个陌生的日子里，遇见从前的自己</div>
+      <div class="row">
+        <button class="btn primary" id="randomBtn">随机翻阅</button>
+        <button class="btn ghost" id="anyFillBtn">翻到最早未写的一天</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>全文检索</h3>
+      <div class="sub">在五年的所有字句里找一个词</div>
+      <div class="search">
+        <input id="q" type="search" placeholder="例如：搬家、手术、辞职、猫…">
+      </div>
+      <div id="searchList"><div class="empty">输入关键词开始检索</div></div>
+    </div>
+
+    <div class="panel">
+      <h3>最近写过</h3>
+      <div class="sub">按最后落笔时间排序</div>
+      <div id="recentList"></div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：统计 ===== -->
+  <section class="view" id="view-stats">
+    <div class="panel">
+      <h3>这些年</h3>
+      <div class="sub" id="statsSub"></div>
+      <div class="statgrid">
+        <div class="stat"><b id="stDays">0</b><span>写过的日子</span></div>
+        <div class="stat"><b id="stChars">0</b><span>累计字数</span></div>
+        <div class="stat"><b id="stStrek">0</b><span>连续天数</span></div>
+      </div>
+      <div class="rule"></div>
+      <div class="bars" id="yearBars"></div>
+      <div class="muted" id="coverage"></div>
+    </div>
+
+    <div class="panel">
+      <h3>我的日记本</h3>
+      <div class="sub">数据保存在这台设备的浏览器里，换设备请先导出备份</div>
+      <div class="row" style="margin-bottom:14px">
+        <button class="btn primary" id="expJson">导出备份</button>
+        <button class="btn" id="impJson">导入备份</button>
+        <button class="btn ghost" id="expMd">导出全文（Markdown）</button>
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
+      </div>
+      <div class="rule"></div>
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <div style="font-size:14px;letter-spacing:.06em">起始年份</div>
+          <div class="muted" style="margin-top:4px">共记录 <b id="spanText"></b></div>
+        </div>
+        <select id="startYear" style="font-family:var(--sans);font-size:13px;padding:8px 12px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--ink)"></select>
+      </div>
+      <div class="muted" style="margin-top:10px;line-height:1.9">修改起始年份只改变这 5 个格子的年份标签，已写内容按「第几行」保留。</div>
+    </div>
+
+    <div class="panel">
+      <h3>带到另一台设备</h3>
+      <div class="sub">不需要服务器：把整本日记压成一段「同步码」，在另一台设备粘贴导入即可</div>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn primary" id="genCode">生成同步码</button>
+        <button class="btn" id="copyCode">复制</button>
+        <button class="btn ghost" id="overwriteCode">覆盖导入</button>
+        <button class="btn ghost" id="mergeCode">合并导入</button>
+      </div>
+      <textarea id="codeBox" spellcheck="false" placeholder="点「生成同步码」，这里会出现一段以 FY5- 开头的文本；也可以把另一台设备发来的同步码粘贴到这里，再点「覆盖导入」或「合并导入」。"></textarea>
+      <div class="muted" id="codeHint" style="margin-top:8px">手机上的长文本可以先用备忘录、微信「文件传输助手」发给自己，再到电脑上粘贴。</div>
+    </div>
+
+    <div class="panel">
+      <h3>导出 / 打印</h3>
+      <div class="sub">想留一份纸质版时，用浏览器打印当前页即可（会自动去掉按钮与导航）</div>
+      <div class="row">
+        <button class="btn" onclick="window.print()">打印这一天的五格</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="hint" style="margin-top:28px">同一天，五个格子 · 写完一年，就能与过去的自己对照</div>
+</div>
+
+<!-- 日历 -->
+<div class="modal" id="calModal" hidden>
+  <div class="modal-card">
+    <div class="cal-head">
+      <button id="calPrev">‹</button>
+      <div id="calTitle"></div>
+      <button id="calNext">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-foot">
+      <button class="btn ghost" id="calToday">回到今天</button>
+      <button class="btn ghost" id="calClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- 存储 ---------- */
+const KEY = "five-year-diary-v1";
+const N = 5;                     // 五个格子
+const BASE_LEAP = 2000;          // 用来做闰年运算的基准年
+
+function blank(){ return { startYear: 2027, entries: {}, updated: {} }; }
+
+let S = (function(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return blank();
+    const o = JSON.parse(raw) || {};
+    return {
+      startYear: Number(o.startYear) || 2027,
+      entries: (o.entries && typeof o.entries === "object") ? o.entries : {},
+      updated: (o.updated && typeof o.updated === "object") ? o.updated : {}
+    };
+  }catch(e){ return blank(); }
+})();
+
+let saveTimer = null;
+function persist(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch(e){ toast("保存失败：浏览器存储已满，建议先导出备份"); }
+  }, 220);
+}
+
+/* ---------- 工具 ---------- */
+const pad = n => String(n).padStart(2, "0");
+const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+const WD = ["周日","周一","周二","周三","周四","周五","周六"];
+
+function daysInMonth(m, leap){
+  if(m === 2) return leap ? 29 : 28;
+  return [31,28,31,30,31,30,31,31,30,31,30,31][m-1];
+}
+function keyOf(m, d){ return pad(m) + "-" + pad(d); }
+function parseKey(k){ const p = k.split("-"); return { m: +p[0], d: +p[1] }; }
+function entriesOf(k){
+  const arr = S.entries[k];
+  if(!Array.isArray(arr)) return new Array(N).fill("");
+  const out = new Array(N).fill("");
+  for(let i=0;i<N;i++) out[i] = typeof arr[i] === "string" ? arr[i] : "";
+  return out;
+}
+function hasContent(k){
+  const a = entriesOf(k);
+  return a.some(t => t.trim() !== "");
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=>t.classList.remove("on"), 2000);
+}
+
+/* ---------- 当前日期 ---------- */
+const TODAY = new Date();
+const TODAY_KEY = keyOf(TODAY.getMonth()+1, TODAY.getDate());
+let cur = { m: TODAY.getMonth()+1, d: TODAY.getDate() };
+
+function shiftDay(step){
+  // 用闰年基准做加减，保证 2/29 可正常通行
+  const dt = new Date(BASE_LEAP, cur.m-1, cur.d);
+  dt.setDate(dt.getDate() + step);
+  cur = { m: dt.getMonth()+1, d: dt.getDate() };
+  renderDay();
+}
+function gotoDate(m, d){
+  cur = { m: m, d: d };
+  renderDay();
+  show("day");
+}
+
+/* ---------- 视图切换 ---------- */
+function show(name){
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + name));
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  if(name === "review") renderReview();
+  if(name === "stats") renderStats();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ---------- 书写视图 ---------- */
+const slotsEl = document.getElementById("slots");
+
+function renderDay(){
+  const k = keyOf(cur.m, cur.d);
+  const vals = entriesOf(k);
+  const y0 = TODAY.getFullYear();
+  const doy = Math.floor((new Date(y0, cur.m-1, cur.d) - new Date(y0, 0, 1)) / 86400000) + 1;
+  const total = isLeap(y0) ? 366 : 365;
+  const left = total - doy;
+
+  document.getElementById("mdText").innerHTML =
+    cur.m + '<em>月</em>' + cur.d + '<em>日</em>';
+  document.getElementById("metaText").innerHTML =
+    TODAY_KEY === k
+      ? '今天 · 第 ' + doy + ' 天<i>·</i>' + (left > 0 ? '本年还剩 ' + left + ' 天' : '本年最后一天')
+      : '第 ' + doy + ' 天<i>·</i>五个年份的同一天';
+
+  const years = [];
+  for(let i=0;i<N;i++){
+    const y = S.startYear + i;
+    let dow = "", tag = "", tagCls = "";
+    if(cur.m === 2 && cur.d === 29 && !isLeap(y)){
+      dow = "平年";
+      tag = "该年无 2 月 29 日";
+      tagCls = " muted";
+    }else{
+      dow = WD[new Date(y, cur.m-1, cur.d).getDay()];
+      const diff = TODAY.getFullYear() - y;
+      tag = diff === 0 ? "今年" : (diff > 0 ? diff + " 年前" : (-diff) + " 年后");
+      tagCls = diff === 0 ? "" : " muted";
+    }
+    const isNow = (y === TODAY.getFullYear());
+    years.push({ y, dow, tag, tagCls, isNow, text: vals[i], i });
+  }
+
+  let html = "";
+  years.forEach(o => {
+    const filled = o.text.trim() !== "";
+    html +=
+      '<article class="slot' + (filled ? " filled" : "") + (o.isNow ? " now" : "") + '" data-i="' + o.i + '">' +
+        '<div class="slot-side">' +
+          '<span class="year">' + o.y + '</span>' +
+          '<span class="dow">' + o.dow + '</span>' +
+          '<span class="tag' + o.tagCls + '">' + o.tag + '</span>' +
+        '</div>' +
+        '<div class="slot-body">' +
+          '<textarea data-i="' + o.i + '" placeholder="' + (o.y === TODAY.getFullYear() ? "今天发生了什么？" : "那一年这一天……") + '" spellcheck="false">' +
+            escapeHtml(o.text) +
+          '</textarea>' +
+          '<div class="slot-foot"><span class="n">' + o.text.replace(/\s/g,"").length + ' 字</span></div>' +
+        '</div>' +
+      '</article>';
+  });
+  slotsEl.innerHTML = html;
+
+  slotsEl.querySelectorAll("textarea").forEach(t => {
+    autoSize(t);
+    t.addEventListener("input", onWrite);
+    t.addEventListener("blur", () => { persist(); });
+  });
+
+  const done = vals.filter(v => v.trim() !== "").length;
+  document.getElementById("hintText").textContent =
+    done === 0
+      ? "今天这一页还空着 · " + cur.m + " 月 " + cur.d + " 日，五个格子分别留给 " + years.map(y=>y.y).join(" / ")
+      : "这一页已写下 " + done + " / " + N + " 个年份";
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+function autoSize(t){
+  t.style.height = "auto";
+  t.style.height = Math.max(88, t.scrollHeight) + "px";
+}
+
+let writeTimer = null;
+function onWrite(e){
+  const t = e.target;
+  const i = +t.dataset.i;
+  const k = keyOf(cur.m, cur.d);
+  const arr = entriesOf(k);
+  arr[i] = t.value;
+  S.entries[k] = arr;
+  S.updated[k] = Date.now();
+  persist();
+
+  autoSize(t);
+  const card = t.closest(".slot");
+  const filled = t.value.trim() !== "";
+  card.classList.toggle("filled", filled);
+  card.querySelector(".n").textContent = t.value.replace(/\s/g,"").length + " 字";
+
+  clearTimeout(writeTimer);
+  writeTimer = setTimeout(() => {
+    const vals = entriesOf(k);
+    const done = vals.filter(v => v.trim() !== "").length;
+    document.getElementById("hintText").textContent =
+      done === 0 ? "今天这一页还空着" : "这一页已写下 " + done + " / " + N + " 个年份";
+  }, 400);
+}
+
+document.getElementById("prevDay").addEventListener("click", () => shiftDay(-1));
+document.getElementById("nextDay").addEventListener("click", () => shiftDay(1));
+document.getElementById("dateBlock").addEventListener("click", openCal);
+
+document.addEventListener("keydown", e => {
+  if(e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  if(e.key === "ArrowLeft") shiftDay(-1);
+  if(e.key === "ArrowRight") shiftDay(1);
+  if(e.key.toLowerCase() === "t") gotoDate(TODAY.getMonth()+1, TODAY.getDate());
+});
+
+/* ---------- 日历 ---------- */
+const calModal = document.getElementById("calModal");
+let calMonth = cur.m;
+
+function openCal(){
+  calMonth = cur.m;
+  drawCal();
+  calModal.hidden = false;
+}
+function drawCal(){
+  document.getElementById("calTitle").textContent = calMonth + " 月";
+  const dim = daysInMonth(calMonth, true); // 允许选到 2/29
+  const firstWd = (new Date(BASE_LEAP, calMonth-1, 1).getDay() + 6) % 7; // 周一=0
+  let html = ["一","二","三","四","五","六","日"].map(w => '<div class="wd">' + w + '</div>').join("");
+  for(let i=0;i<firstWd;i++) html += '<button class="cd out"></button>';
+  for(let d=1; d<=dim; d++){
+    const k = keyOf(calMonth, d);
+    const cls = "cd" + (hasContent(k) ? " has" : "") + (d === cur.d && calMonth === cur.m ? " sel" : "");
+    html += '<button class="' + cls + '" data-d="' + d + '">' + d + '</button>';
+  }
+  const grid = document.getElementById("calGrid");
+  grid.innerHTML = html;
+  grid.querySelectorAll("[data-d]").forEach(b => {
+    b.addEventListener("click", () => { calModal.hidden = true; gotoDate(calMonth, +b.dataset.d); });
+  });
+}
+document.getElementById("calPrev").addEventListener("click", () => { calMonth = calMonth === 1 ? 12 : calMonth - 1; drawCal(); });
+document.getElementById("calNext").addEventListener("click", () => { calMonth = calMonth === 12 ? 1 : calMonth + 1; drawCal(); });
+document.getElementById("calClose").addEventListener("click", () => calModal.hidden = true);
+document.getElementById("calToday").addEventListener("click", () => { calModal.hidden = true; gotoDate(TODAY.getMonth()+1, TODAY.getDate()); });
+calModal.addEventListener("click", e => { if(e.target === calModal) calModal.hidden = true; });
+
+/* ---------- 回顾视图 ---------- */
+function buildRec(k, yearIdx, text, query){
+  const p = parseKey(k);
+  const years = [];
+  for(let i=0;i<N;i++) years.push(S.startYear + i);
+  let snippet = escapeHtml(text);
+  if(query){
+    const re = new RegExp("(" + query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+    snippet = snippet.replace(re, "<mark>$1</mark>");
+  }
+  return '<div class="rec" data-k="' + k + '">' +
+    '<div class="yd"><b>' + p.m + '/' + p.d + '</b>' + years[yearIdx] + '</div>' +
+    '<div class="txt">' + snippet + '</div>' +
+  '</div>';
+}
+
+function bindRecs(container){
+  container.querySelectorAll(".rec").forEach(el => {
+    el.addEventListener("click", () => {
+      const p = parseKey(el.dataset.k);
+      gotoDate(p.m, p.d);
+    });
+  });
+}
+
+function renderReview(){
+  // 往年今日
+  const k = keyOf(cur.m, cur.d);
+  const vals = entriesOf(k);
+  const list = document.getElementById("ridgeList");
+  let html = "";
+  vals.forEach((v, i) => { if(v.trim()) html += buildRec(k, i, v); });
+  list.innerHTML = html || '<div class="empty">' + cur.m + ' 月 ' + cur.d + ' 日 还没有任何记录<br>写满一年后，这里会叠起五年的回声</div>';
+  bindRecs(list);
+  document.getElementById("ridgesub").textContent = cur.m + " 月 " + cur.d + " 日 · 五个年份的同一天";
+
+  // 最近写过
+  const keys = Object.keys(S.entries).filter(hasContent);
+  keys.sort((a,b) => (S.updated[b]||0) - (S.updated[a]||0));
+  const recent = document.getElementById("recentList");
+  let rh = "";
+  keys.slice(0, 20).forEach(key => {
+    const arr = entriesOf(key);
+    arr.forEach((t, i) => { if(t.trim()) rh += buildRec(key, i, t); });
+  });
+  recent.innerHTML = rh || '<div class="empty">还没有开始写</div>';
+  bindRecs(recent);
+
+  // 搜索
+  const q = document.getElementById("q").value.trim();
+  const sl = document.getElementById("searchList");
+  if(!q){ sl.innerHTML = '<div class="empty">输入关键词开始检索</div>'; return; }
+  let sh = "", count = 0;
+  const sorted = Object.keys(S.entries).filter(hasContent).sort();
+  sorted.forEach(key => {
+    const arr = entriesOf(key);
+    arr.forEach((t, i) => {
+      if(t.toLowerCase().includes(q.toLowerCase()) && count < 60){
+        sh += buildRec(key, i, t, q);
+        count++;
+      }
+    });
+  });
+  sl.innerHTML = sh || '<div class="empty">没有找到「' + escapeHtml(q) + '」</div>';
+  bindRecs(sl);
+}
+document.getElementById("q").addEventListener("input", () => renderReview());
+
+document.getElementById("randomBtn").addEventListener("click", () => {
+  const keys = Object.keys(S.entries).filter(hasContent);
+  if(!keys.length){ toast("还没有写过任何一天"); return; }
+  const k = keys[Math.floor(Math.random() * keys.length)];
+  const p = parseKey(k);
+  gotoDate(p.m, p.d);
+  toast("翻到了 " + p.m + " 月 " + p.d + " 日");
+});
+
+document.getElementById("anyFillBtn").addEventListener("click", () => {
+  // 找到第一处仍有空格子的日期
+  for(let m=1;m<=12;m++){
+    const dim = daysInMonth(m, true);
+    for(let d=1;d<=dim;d++){
+      const k = keyOf(m,d);
+      const vs = entriesOf(k);
+      if(vs.some(v => !v.trim())){ gotoDate(m,d); return; }
+    }
+  }
+  toast("五个格子都写满了");
+});
+
+/* ---------- 统计视图 ---------- */
+function renderStats(){
+  const keys = Object.keys(S.entries).filter(hasContent);
+  const totalChars = keys.reduce((s,k) => s + entriesOf(k).join("").replace(/\s/g,"").length, 0);
+  document.getElementById("stDays").textContent = keys.length;
+  document.getElementById("stChars").textContent = totalChars;
+  document.getElementById("statsSub").textContent = S.startYear + " — " + (S.startYear + N - 1) + " · 365 天 × 5 个格子";
+
+  // 连续天数（按日历里的最大连续记录段，忽略跨年）
+  let streak = 0, best = 0;
+  for(let m=1;m<=12;m++){
+    const dim = daysInMonth(m,true);
+    for(let d=1;d<=dim;d++){
+      if(hasContent(keyOf(m,d))){ streak++; best = Math.max(best, streak); }
+      else streak = 0;
+    }
+  }
+  document.getElementById("stStrek").textContent = best;
+
+  let bars = "", totalSlots = 0, filledSlots = 0;
+  for(let i=0;i<N;i++){
+    const y = S.startYear + i;
+    const dim365 = 365;
+    let c = 0;
+    for(let m=1;m<=12;m++){
+      const dim = daysInMonth(m,true);
+      for(let d=1;d<=dim;d++){
+        if(m === 2 && d === 29) continue; // 2/29 不计入年度分母
+        const a = entriesOf(keyOf(m,d));
+        if(a[i] && a[i].trim()) c++;
+      }
+    }
+    filledSlots += c; totalSlots += dim365;
+    const pct = (c / dim365 * 100);
+    bars += '<div class="bar"><span>' + y + '</span>' +
+      '<div class="track"><div class="fill" style="width:' + Math.min(100,pct).toFixed(1) + '%"></div></div>' +
+      '<span class="num">' + c + ' / 365</span></div>';
+  }
+  document.getElementById("yearBars").innerHTML = bars;
+  document.getElementById("coverage").textContent =
+    "总进度 " + filledSlots + " / " + totalSlots + " 格（" + (filledSlots/totalSlots*100).toFixed(1) + "%）";
+
+  // 起始年份下拉
+  const sel = document.getElementById("startYear");
+  if(!sel.options.length){
+    for(let y=2024;y<=2032;y++){
+      const o = document.createElement("option");
+      o.value = y; o.textContent = y + " — " + (y+4);
+      sel.appendChild(o);
+    }
+  }
+  sel.value = S.startYear;
+  document.getElementById("spanText").textContent = S.startYear + " — " + (S.startYear + N - 1);
+}
+
+document.getElementById("startYear").addEventListener("change", e => {
+  const y = +e.target.value;
+  if(!confirm("把起始年份改为 " + y + " 年？\n已写的内容会按「第 1—5 个格子」的顺序保留，年份标签整体平移。")){
+    e.target.value = S.startYear; return;
+  }
+  S.startYear = y;
+  persist();
+  document.getElementById("spanText").textContent = y + " — " + (y+N-1);
+  renderStats(); renderDay();
+  toast("已改为 " + y + " — " + (y+N-1));
+});
+
+/* ---------- 导出 / 导入 ---------- */
+function download(name, content, type){
+  const blob = new Blob([content], {type: type || "text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+}
+function stamp(){
+  const d = new Date();
+  return d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
+}
+
+document.getElementById("expJson").addEventListener("click", () => {
+  download("五年日记-备份-" + stamp() + ".json", JSON.stringify(S, null, 2), "application/json");
+  toast("已导出备份");
+});
+
+document.getElementById("impJson").addEventListener("click", () => document.getElementById("fileInput").click());
+document.getElementById("fileInput").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const o = JSON.parse(reader.result);
+      if(!o || typeof o.entries !== "object") throw new Error("格式不符");
+      if(!confirm("导入会覆盖当前设备上的全部日记内容，确定继续？")) return;
+      S = { startYear: Number(o.startYear) || 2027, entries: o.entries, updated: o.updated || {} };
+      localStorage.setItem(KEY, JSON.stringify(S));
+      renderDay(); renderStats();
+      toast("导入完成");
+    }catch(err){ toast("这个文件读不出来，请确认是备份 JSON"); }
+  };
+  reader.readAsText(f, "utf-8");
+  e.target.value = "";
+});
+
+document.getElementById("expMd").addEventListener("click", () => {
+  const keys = Object.keys(S.entries).filter(hasContent).sort();
+  if(!keys.length){ toast("还没有内容可以导出"); return; }
+  const now = new Date();
+  let out = "# 五年日记 · " + S.startYear + " — " + (S.startYear+N-1) + "\n\n";
+  out += "> 导出于 " + now.getFullYear() + " 年 " + (now.getMonth()+1) + " 月 " + now.getDate() + " 日\n\n";
+  keys.forEach(k => {
+    const p = parseKey(k);
+    out += "\n## " + p.m + " 月 " + p.d + " 日\n\n";
+    entriesOf(k).forEach((t, i) => {
+      if(t.trim()){
+        const y = S.startYear + i;
+        let wd = "";
+        try{ wd = " " + WD[new Date(y, p.m-1, p.d).getDay()]; }catch(e){}
+        out += "### " + y + wd + "\n\n" + t.trim() + "\n\n";
+      }
+    });
+  });
+  download("五年日记-全文-" + stamp() + ".md", out, "text/markdown;charset=utf-8");
+  toast("已导出 Markdown");
+});
+
+/* ---------- 同步码（无需服务器） ---------- */
+const codeBox = document.getElementById("codeBox");
+const codeHint = document.getElementById("codeHint");
+
+function b64u(bytes){
+  let s = "";
+  for(let i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function unb64u(str){
+  str = str.replace(/-/g,"+").replace(/_/g,"/");
+  while(str.length % 4) str += "=";
+  const bin = atob(str);
+  const arr = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+async function pack(str){
+  if(typeof CompressionStream === "function"){
+    const cs = new CompressionStream("deflate-raw");
+    const ab = await new Response(new Blob([str]).stream().pipeThrough(cs)).arrayBuffer();
+    return "Z" + b64u(new Uint8Array(ab));
+  }
+  return "R" + b64u(new TextEncoder().encode(str));
+}
+async function unpack(code){
+  const tag = code[0], body = code.slice(1);
+  const bytes = unb64u(body);
+  if(tag === "Z"){
+    const ds = new DecompressionStream("deflate-raw");
+    const ab = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+    return new TextDecoder().decode(ab);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+document.getElementById("genCode").addEventListener("click", async () => {
+  codeBox.value = "正在压缩…";
+  try{
+    const code = "FY5-" + await pack(JSON.stringify(S));
+    codeBox.value = code;
+    const kb = (new Blob([code]).size / 1024).toFixed(1);
+    codeHint.textContent = "已生成，约 " + kb + " KB。复制到另一台设备后粘贴，选「覆盖导入」。" +
+      (kb > 60 ? "（内容较多，建议改用「导出备份」传文件）" : "");
+  }catch(e){
+    codeBox.value = "";
+    toast("生成失败，请改用导出备份");
+  }
+});
+
+document.getElementById("copyCode").addEventListener("click", async () => {
+  const v = codeBox.value.trim();
+  if(!v || v.indexOf("FY5-") !== 0){ toast("先点「生成同步码」"); return; }
+  try{ await navigator.clipboard.writeText(v); toast("已复制，去另一台设备粘贴"); }
+  catch(e){
+    codeBox.focus(); codeBox.select();
+    try{ document.execCommand("copy"); toast("已复制"); }catch(e2){ toast("请长按全选后手动复制"); }
+  }
+});
+
+async function readCode(){
+  const v = codeBox.value.trim();
+  if(v.indexOf("FY5-") !== 0){ toast("这不是同步码（应以 FY5- 开头）"); return null; }
+  try{
+    const o = JSON.parse(await unpack(v.slice(4)));
+    if(!o || typeof o.entries !== "object") throw new Error("bad");
+    return o;
+  }catch(e){ toast("同步码读不出来，可能复制不完整"); return null; }
+}
+
+document.getElementById("overwriteCode").addEventListener("click", async () => {
+  const o = await readCode();
+  if(!o) return;
+  if(!confirm("覆盖导入：本机现有日记会被同步码里的内容完全替换，确定？")) return;
+  S = { startYear: Number(o.startYear) || S.startYear, entries: o.entries, updated: o.updated || {} };
+  localStorage.setItem(KEY, JSON.stringify(S));
+  renderDay(); renderStats(); renderReview();
+  toast("导入完成");
+});
+
+document.getElementById("mergeCode").addEventListener("click", async () => {
+  const o = await readCode();
+  if(!o) return;
+  let added = 0;
+  Object.keys(o.entries).forEach(k => {
+    const remoteTs = (o.updated && o.updated[k]) || 0;
+    const localTs = S.updated[k] || 0;
+    if(!S.entries[k] || remoteTs > localTs){
+      S.entries[k] = o.entries[k];
+      S.updated[k] = remoteTs;
+      added++;
+    }
+  });
+  localStorage.setItem(KEY, JSON.stringify(S));
+  renderDay(); renderStats(); renderReview();
+  toast(added ? "已合并 " + added + " 天" : "本机内容已是最新，无需合并");
+});
+
+/* ---------- 启动 ---------- */
+document.querySelectorAll(".tabs button").forEach(b => {
+  b.addEventListener("click", () => show(b.dataset.view));
+});
+renderDay();
+renderStats();
+})();
+</script>
+</body>
+</html>
